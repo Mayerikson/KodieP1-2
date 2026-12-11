@@ -1,0 +1,648 @@
+{
+  "name": "KODIE - Classificação e encaminhamento de mensagens",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triagem-mensagens",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "69232a1d-2d5a-470a-b18f-2a398d1aa259",
+      "name": "Receber mensagem",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "0335278d-5ba4-4049-a4dc-7379b9bc3e7f"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c40bb8c-e4bc-42d3-8467-88a01cae9c77",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "2340741e-b1ea-474e-8870-7284b605a594",
+              "name": "customer",
+              "value": "={{ $json.body.customer || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "036180ac-facd-430b-83cd-eaf22cdd0d67",
+              "name": "source",
+              "value": "={{ $json.body.source || 'n8n' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "90cacfcc-5c66-4975-9b9d-5118e87df9d3",
+      "name": "Preparar entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:3000/api/v1/messages/classify",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: $json.message, customer: $json.customer, source: $json.source } }}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "id": "9a29cb83-7598-48b9-ae1b-de817ce1bdd9",
+      "name": "Classificar mensagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "atendimento",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Atendimento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "financeiro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Financeiro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "suporte",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Suporte"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "comercial",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Comercial"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "logistica",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Logística"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.department }}",
+                    "rightValue": "gestao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gestão"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "259b1282-ed0c-444f-a7fe-1a007b7cd255",
+      "name": "Separar por setor",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3884c42-b2a1-42d3-ab7d-e92501198618",
+              "name": "filaDestino",
+              "value": "Atendimento",
+              "type": "string"
+            },
+            {
+              "id": "c29f645e-3b95-4160-8811-047d3e4b98f5",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Atendimento",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5699be6a-556e-4216-b7ef-81323462d17a",
+      "name": "Fila - Atendimento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "276329ef-5179-44af-a384-3c7ea5c3950e",
+              "name": "filaDestino",
+              "value": "Financeiro",
+              "type": "string"
+            },
+            {
+              "id": "f6b514da-1859-4acb-9188-619b52c5a6e1",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Financeiro",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "95f3d654-ffbd-4319-afa1-f3043aafea35",
+      "name": "Fila - Financeiro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c8126ff-ed00-4856-a1ba-39827496dfb0",
+              "name": "filaDestino",
+              "value": "Suporte",
+              "type": "string"
+            },
+            {
+              "id": "f01c9686-8331-4732-9754-4d6e6716d6d5",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Suporte",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "aa1d50c4-c5d6-45eb-b91e-75b102f912fe",
+      "name": "Fila - Suporte",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54ceffcf-6957-4011-9de6-e9c89d3a003c",
+              "name": "filaDestino",
+              "value": "Comercial",
+              "type": "string"
+            },
+            {
+              "id": "06c11c25-d382-4323-9cf6-bed11d0343ef",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Comercial",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8a87a253-9156-498c-a3eb-767d330724d3",
+      "name": "Fila - Comercial",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "254d94f2-492b-43b6-b992-5fd966ef800b",
+              "name": "filaDestino",
+              "value": "Logística",
+              "type": "string"
+            },
+            {
+              "id": "f5631e55-8893-4670-b58c-e11b17082608",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Logística",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "633880d8-c538-4c03-ad9c-74e1c6066390",
+      "name": "Fila - Logística",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6572995e-3e6c-45a0-b6c4-899058ae2742",
+              "name": "filaDestino",
+              "value": "Gestão",
+              "type": "string"
+            },
+            {
+              "id": "31b7f001-157f-49d2-929d-c4d5c2d912b6",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Gestão",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b771831a-0009-41ed-b87f-c6585c576772",
+      "name": "Fila - Gestão",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8938a449-0b38-471f-98a4-8099f03f67ca",
+              "name": "filaDestino",
+              "value": "Triagem manual",
+              "type": "string"
+            },
+            {
+              "id": "b9410088-640b-467e-ba34-0393efb8640b",
+              "name": "encaminhamento",
+              "value": "Encaminhar para Triagem manual",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d034ef73-d540-4458-90df-f4126aa48e00",
+      "name": "Fila - Triagem manual",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        1180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "09e492b6-cec9-4de1-a2d9-21595176144f",
+      "name": "Responder ao webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1510,
+        640
+      ]
+    }
+  ],
+  "connections": {
+    "Receber mensagem": {
+      "main": [
+        [
+          {
+            "node": "Preparar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar entrada": {
+      "main": [
+        [
+          {
+            "node": "Classificar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Separar por setor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar por setor": {
+      "main": [
+        [
+          {
+            "node": "Fila - Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Financeiro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Suporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Comercial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Logística",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Gestão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila - Triagem manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Atendimento": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Financeiro": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Suporte": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Comercial": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Logística": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Gestão": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila - Triagem manual": {
+      "main": [
+        [
+          {
+            "node": "Responder ao webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "versionId": "6b5f4c57-120f-4ed6-8eab-57a40267a13e",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
